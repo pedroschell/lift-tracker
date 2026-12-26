@@ -11,3 +11,7 @@ naquele exercício na sessão anterior. A academia tem sinal ruim, então o
 aplicativo não pode depender de rede para registrar nada. E o histórico precisa
 sobreviver à troca ou à perda do aparelho, que é o que justifica existir um
 servidor.
+
+## Licença
+
+MIT. Ver [LICENSE](LICENSE).
