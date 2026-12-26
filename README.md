@@ -12,6 +12,11 @@ aplicativo não pode depender de rede para registrar nada. E o histórico precis
 sobreviver à troca ou à perda do aparelho, que é o que justifica existir um
 servidor.
 
+## Créditos
+
+Desenhos dos exercícios: Everkinetic, CC BY-SA 3.0. Detalhes em
+[app/assets/exercicios/CREDITOS.md](app/assets/exercicios/CREDITOS.md).
+
 ## Licença
 
 MIT. Ver [LICENSE](LICENSE).
