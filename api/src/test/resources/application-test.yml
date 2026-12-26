@@ -1,0 +1,17 @@
+# Perfil de teste: aponta para o banco lifttracker_test do compose, nunca para o
+# Supabase. Usuario e senha sao do container local em localhost, nao credencial.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lifttracker_test
+    username: lifttracker
+    password: lifttracker
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

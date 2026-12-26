@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Lift Tracker",
+    "slug": "lift-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "backgroundColor": "#17171A"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "lang": "pt-BR",
+      "themeColor": "#17171A"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O Lift Tracker usa a câmera para você fotografar o aparelho do exercício.",
+          "photosPermission": "O Lift Tracker abre suas fotos para você escolher a imagem do exercício.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

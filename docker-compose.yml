@@ -1,0 +1,25 @@
+# Um servico so, o Postgres. A API roda fora do Docker, contra este container.
+services:
+  db:
+    image: postgres:17
+    container_name: lifttracker-db
+    environment:
+      POSTGRES_DB: lifttracker
+      POSTGRES_USER: lifttracker
+      # Senha de banco local em localhost. Nao e credencial de producao.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lifttracker}
+    ports:
+      # Só nesta máquina. Sem o 127.0.0.1 o Docker publica a porta para a rede
+      # inteira, e a senha padrão deste banco está escrita aqui em cima.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Volume nomeado: e o que faz o dado sobreviver ao "docker compose down".
+      - lifttracker-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifttracker -d lifttracker"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  lifttracker-pgdata:

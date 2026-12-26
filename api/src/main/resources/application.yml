@@ -1,0 +1,18 @@
+# Nenhum valor real de credencial aqui: o padrao e o do banco local.
+spring:
+  application:
+    name: lift-tracker-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lifttracker}
+    username: ${DB_USER:lifttracker}
+    password: ${DB_PASSWORD:lifttracker}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
