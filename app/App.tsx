@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Banco } from './src/db/banco';
 import { abrirBanco } from './src/db/bancoExpo';
 import { aplicarSchema } from './src/db/schema';
+import { semear } from './src/db/seed';
 import { cores, FONTES, LARGURA_MAXIMA, MARGEM, textos } from './src/tema';
 
 export default function App() {
@@ -12,8 +13,8 @@ export default function App() {
   const [erroDeAbertura, setErroDeAbertura] = useState<string>('');
   const [fontesProntas, erroDasFontes] = useFonts(FONTES);
 
-  // O banco abre uma vez. O schema pode rodar de novo sem mudar nada, então rodar
-  // em toda abertura é seguro.
+  // O banco abre uma vez. Schema e semente podem rodar de novo sem mudar nada, então
+  // rodar em toda abertura é seguro e dispensa tela de primeira execução.
   useEffect(() => {
     let cancelado = false;
 
@@ -21,6 +22,7 @@ export default function App() {
       try {
         const aberto = await abrirBanco();
         aplicarSchema(aberto);
+        semear(aberto);
 
         if (!cancelado) {
           setBanco(aberto);
