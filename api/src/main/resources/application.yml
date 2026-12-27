@@ -1,4 +1,5 @@
-# Nenhum valor real de credencial aqui: o padrao e o do banco local.
+# Nenhum valor real de credencial aqui. O token e o user-id nao tem default de
+# proposito: a API se recusa a subir sem eles, em vez de subir destravada.
 spring:
   application:
     name: lift-tracker-api
@@ -10,6 +11,14 @@ spring:
     property-naming-strategy: SNAKE_CASE
   flyway:
     enabled: true
+
+lifttracker:
+  sync:
+    # O ":" no fim deixa o valor vazio quando a variável não existe, e vazio o
+    # SyncProperties recusa. Sem ele o Spring não reclama da falta: sobe usando o
+    # texto "${SYNC_TOKEN}" como token, que qualquer um lê neste arquivo.
+    token: ${SYNC_TOKEN:}
+    user-id: ${SYNC_USER_ID:}
 
 management:
   endpoints:
