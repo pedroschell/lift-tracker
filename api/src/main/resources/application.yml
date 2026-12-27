@@ -25,6 +25,10 @@ lifttracker:
     # texto "${SYNC_TOKEN}" como token, que qualquer um lê neste arquivo.
     token: ${SYNC_TOKEN:}
     user-id: ${SYNC_USER_ID:}
+  cors:
+    # Vazio = CORS desligado. Só a versão web de desenvolvimento do app precisa:
+    # CORS_ALLOWED_ORIGINS=http://localhost:8081 (mais de uma, separadas por vírgula).
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
 
 management:
   endpoints:
