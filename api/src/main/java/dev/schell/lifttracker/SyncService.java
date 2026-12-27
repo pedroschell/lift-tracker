@@ -1,5 +1,6 @@
 package dev.schell.lifttracker;
 
+import dev.schell.lifttracker.dto.ChangesResponse;
 import dev.schell.lifttracker.dto.ExerciseDto;
 import dev.schell.lifttracker.dto.RoutineDto;
 import dev.schell.lifttracker.dto.RoutineExerciseDto;
@@ -8,12 +9,14 @@ import dev.schell.lifttracker.dto.SetLogDto;
 import dev.schell.lifttracker.dto.SyncRequest;
 import dev.schell.lifttracker.dto.SyncResponse;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * O motor de sincronizacao, e a resposta para "se tem Supabase, por que nao o
@@ -214,6 +217,32 @@ public class SyncService {
         }
 
         return new SyncResponse(OffsetDateTime.now(), maiorSequencia, repositorio.serverId());
+    }
+
+    /**
+     * Tudo que mudou depois do cursor do aparelho, inclusive o que foi excluído.
+     *
+     * REPEATABLE READ faz as consultas enxergarem o mesmo instante. No nível padrão
+     * cada uma enxerga o seu, e um lote que commitasse no meio traria a série sem o
+     * exercício dela, com um cursor que já passou do exercício.
+     */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public ChangesResponse mudancasDepoisDe(long since) {
+        if (since < 0) {
+            throw new IllegalArgumentException("since precisa ser um número inteiro maior ou igual a zero");
+        }
+
+        String usuario = propriedades.userId();
+        List<ExerciseDto> exercicios = repositorio.mudancasDeExercise(usuario, since);
+        List<RoutineDto> rotinas = repositorio.mudancasDeRoutine(usuario, since);
+        List<RoutineExerciseDto> rotinaExercicios = repositorio.mudancasDeRoutineExercise(usuario, since);
+        List<SessionDto> sessoes = repositorio.mudancasDeSession(usuario, since);
+        List<SetLogDto> series = repositorio.mudancasDeSetLog(usuario, since);
+        long cursor = repositorio.cursorDepoisDe(usuario, since);
+        UUID serverId = repositorio.serverId();
+
+        return new ChangesResponse(exercicios, rotinas, rotinaExercicios, sessoes, series,
+                cursor, OffsetDateTime.now(), serverId);
     }
 
     /** Lista ausente no corpo e tratada como lista vazia, nao como erro. */

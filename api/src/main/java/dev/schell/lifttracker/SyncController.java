@@ -1,6 +1,7 @@
 package dev.schell.lifttracker;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
+import dev.schell.lifttracker.dto.ChangesResponse;
 import dev.schell.lifttracker.dto.SyncRequest;
 import dev.schell.lifttracker.dto.SyncResponse;
 import org.slf4j.Logger;
@@ -10,9 +11,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,6 +46,12 @@ public class SyncController {
         return servico.aplicar(pedido);
     }
 
+    /** Restaurar um celular novo é este mesmo caminho, com since=0. */
+    @GetMapping("/api/changes")
+    public ChangesResponse mudancas(@RequestParam(defaultValue = "0") long since) {
+        return servico.mudancasDepoisDe(since);
+    }
+
     /**
      * Lote fora da faixa do schema volta como 400 com o campo nomeado, nao como
      * 500. A diferenca importa para o cliente: 500 parece falha transitoria e
@@ -51,6 +61,12 @@ public class SyncController {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> loteInvalido(IllegalArgumentException falha) {
         return recusar(falha.getMessage());
+    }
+
+    /** since=abc. O negativo é número válido, então quem recusa é o serviço. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> parametroInvalido(MethodArgumentTypeMismatchException falha) {
+        return recusar(falha.getName() + " precisa ser um número inteiro maior ou igual a zero");
     }
 
     /**

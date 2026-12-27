@@ -8,6 +8,7 @@ import dev.schell.lifttracker.dto.SetLogDto;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -129,6 +130,58 @@ public class SyncRepository {
             returning server_seq
             """;
 
+    // As cinco leituras do GET /api/changes. Sem filtro de deleted_at, de propósito:
+    // o aparelho só fica sabendo que uma série foi apagada se a linha apagada descer.
+    private static final String MUDANCAS_DE_EXERCISE = """
+            select id, name, muscle_group, equipment, bar_weight_kg, notes,
+                   updated_at, deleted_at
+            from exercise
+            where user_id = :userId and server_seq > :since
+            order by server_seq
+            """;
+
+    private static final String MUDANCAS_DE_ROUTINE = """
+            select id, name, position, updated_at, deleted_at
+            from routine
+            where user_id = :userId and server_seq > :since
+            order by server_seq
+            """;
+
+    private static final String MUDANCAS_DE_ROUTINE_EXERCISE = """
+            select id, routine_id, exercise_id, position, target_sets, target_reps,
+                   updated_at, deleted_at
+            from routine_exercise
+            where user_id = :userId and server_seq > :since
+            order by server_seq
+            """;
+
+    private static final String MUDANCAS_DE_SESSION = """
+            select id, routine_id, started_at, finished_at, updated_at, deleted_at
+            from session
+            where user_id = :userId and server_seq > :since
+            order by server_seq
+            """;
+
+    private static final String MUDANCAS_DE_SET_LOG = """
+            select id, session_id, exercise_id, set_number, weight_kg, reps,
+                   duration_seconds, done_at, updated_at, deleted_at
+            from set_log
+            where user_id = :userId and server_seq > :since
+            order by server_seq
+            """;
+
+    // O greatest do Postgres ignora nulo, então tabela vazia não atrapalha. E se nada
+    // passou do cursor que o aparelho mandou, ele recebe o próprio de volta.
+    private static final String CURSOR_DEPOIS_DE = """
+            select greatest(
+                :since,
+                (select max(server_seq) from exercise where user_id = :userId),
+                (select max(server_seq) from routine where user_id = :userId),
+                (select max(server_seq) from routine_exercise where user_id = :userId),
+                (select max(server_seq) from session where user_id = :userId),
+                (select max(server_seq) from set_log where user_id = :userId))
+            """;
+
     private final JdbcClient jdbcClient;
 
     public SyncRepository(JdbcClient jdbcClient) {
@@ -236,6 +289,37 @@ public class SyncRepository {
         return sequenciaAtribuida(sequencia, dto.id());
     }
 
+    public List<ExerciseDto> mudancasDeExercise(String userId, long since) {
+        return mudancas(MUDANCAS_DE_EXERCISE, ExerciseDto.class, userId, since);
+    }
+
+    public List<RoutineDto> mudancasDeRoutine(String userId, long since) {
+        return mudancas(MUDANCAS_DE_ROUTINE, RoutineDto.class, userId, since);
+    }
+
+    public List<RoutineExerciseDto> mudancasDeRoutineExercise(String userId, long since) {
+        return mudancas(MUDANCAS_DE_ROUTINE_EXERCISE, RoutineExerciseDto.class, userId, since);
+    }
+
+    public List<SessionDto> mudancasDeSession(String userId, long since) {
+        return mudancas(MUDANCAS_DE_SESSION, SessionDto.class, userId, since);
+    }
+
+    public List<SetLogDto> mudancasDeSetLog(String userId, long since) {
+        return mudancas(MUDANCAS_DE_SET_LOG, SetLogDto.class, userId, since);
+    }
+
+    /** O maior server_seq do usuário, ou o próprio since se nada passou dele. */
+    public long cursorDepoisDe(String userId, long since) {
+        Long cursor = jdbcClient.sql(CURSOR_DEPOIS_DE)
+                .param("userId", userId)
+                .param("since", since)
+                .query(Long.class)
+                .single();
+
+        return cursor;
+    }
+
     /** Criado uma vez, pela migration V2. É como o aparelho percebe que o banco é outro. */
     public UUID serverId() {
         return jdbcClient.sql("select server_id from sync_meta")
@@ -251,6 +335,15 @@ public class SyncRepository {
                 .single();
 
         return quantidade;
+    }
+
+    /** O JdbcClient casa coluna com campo do record pelo nome: muscle_group vira muscleGroup. */
+    private <T> List<T> mudancas(String sql, Class<T> tipo, String userId, long since) {
+        return jdbcClient.sql(sql)
+                .param("userId", userId)
+                .param("since", since)
+                .query(tipo)
+                .list();
     }
 
     private long sequenciaAtribuida(Optional<Long> sequencia, UUID id) {

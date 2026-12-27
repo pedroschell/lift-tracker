@@ -12,6 +12,12 @@ spring:
   flyway:
     enabled: true
 
+# O GET /api/changes não tem página: restaurar um celular novo devolve o histórico
+# inteiro de uma vez, e JSON com os mesmos nomes de campo em toda linha encolhe muito.
+server:
+  compression:
+    enabled: true
+
 lifttracker:
   sync:
     # O ":" no fim deixa o valor vazio quando a variável não existe, e vazio o
