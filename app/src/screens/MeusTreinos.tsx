@@ -5,6 +5,7 @@ import { useApp } from '../contexto';
 import { situacaoDoTreino, treinosSalvos, type TreinoSalvo } from '../db/treinosSalvos';
 import { cores, MARGEM, textos, useLargura } from '../tema';
 import { Botao } from './Botao';
+import { CabecalhoDoTreino } from './CabecalhoDoTreino';
 import { Icone } from './Icone';
 import { ImagemDoExercicio } from './ImagemDoExercicio';
 
@@ -38,9 +39,7 @@ export function MeusTreinos({ aoAbrir, aoCriar }: Props) {
 
   return (
     <View style={[estilos.tela, { paddingTop: topo }]}>
-      <Text role="heading" style={[textos.titulo, estilos.titulo]}>
-        Meus treinos
-      </Text>
+      <CabecalhoDoTreino titulo="Meus treinos" />
 
       {treinos.length === 0 && <Convite />}
       {treinos.length > 0 && (
@@ -155,7 +154,6 @@ function Miniaturas({ exerciseIds }: { exerciseIds: string[] }) {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  titulo: { marginHorizontal: MARGEM },
   lista: { flex: 1, marginTop: 13 },
   conteudoDaLista: { gap: 11, paddingTop: 3, paddingBottom: 14, paddingHorizontal: MARGEM },
 

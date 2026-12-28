@@ -10,6 +10,7 @@ import { abrirBanco } from './src/db/bancoExpo';
 import { aplicarSchema } from './src/db/schema';
 import { semear } from './src/db/seed';
 import { Carga } from './src/screens/Carga';
+import { Evolucao } from './src/screens/Evolucao';
 import { Icone, type NomeDoIcone } from './src/screens/Icone';
 import { Treino } from './src/screens/Treino';
 import { ALTURA_DA_BARRA_DE_ABAS, cores, FONTES, LARGURA_MAXIMA, MARGEM, textos } from './src/tema';
@@ -53,6 +54,11 @@ function Navegador() {
     >
       <Aba.Screen name="Treino" component={Treino} options={{ tabBarIcon: iconeDaAba('treino') }} />
       <Aba.Screen name="Carga" component={Carga} options={{ tabBarIcon: iconeDaAba('carga') }} />
+      <Aba.Screen
+        name="Evolucao"
+        component={Evolucao}
+        options={{ title: 'Evolução', tabBarIcon: iconeDaAba('evolucao') }}
+      />
     </Aba.Navigator>
   );
 }
