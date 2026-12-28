@@ -25,10 +25,10 @@ function arquivosDe(pasta: string): string[] {
 }
 
 describe('geracao de id', () => {
-  it('nenhum arquivo de src/db usa globalThis.crypto', () => {
+  it('nenhum arquivo de src/db ou src/sync usa globalThis.crypto', () => {
     const suspeitos: string[] = [];
 
-    for (const caminho of arquivosDe('src/db')) {
+    for (const caminho of [...arquivosDe('src/db'), ...arquivosDe('src/sync')]) {
       const conteudo = readFileSync(caminho, 'utf8');
       if (conteudo.includes('globalThis.crypto')) {
         suspeitos.push(caminho);
