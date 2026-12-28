@@ -1,12 +1,59 @@
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { DarkTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ProvedorDoApp, type Abas } from './src/contexto';
 import type { Banco } from './src/db/banco';
 import { abrirBanco } from './src/db/bancoExpo';
 import { aplicarSchema } from './src/db/schema';
 import { semear } from './src/db/seed';
-import { cores, FONTES, LARGURA_MAXIMA, MARGEM, textos } from './src/tema';
+import { Icone, type NomeDoIcone } from './src/screens/Icone';
+import { Treino } from './src/screens/Treino';
+import { ALTURA_DA_BARRA_DE_ABAS, cores, FONTES, LARGURA_MAXIMA, MARGEM, textos } from './src/tema';
+
+const Aba = createBottomTabNavigator<Abas>();
+
+const TEMA: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: cores.laranja,
+    background: cores.fundo,
+    card: cores.fundo,
+    border: cores.linha,
+    text: cores.texto,
+  },
+};
+
+function iconeDaAba(nome: NomeDoIcone) {
+  return ({ color }: { color: string }) => <Icone nome={nome} tamanho={25} cor={color} />;
+}
+
+function Navegador() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Aba.Navigator
+      // A setinha e o botão voltar do Android levam à aba de onde ele veio.
+      backBehavior="history"
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: cores.laranja,
+        tabBarInactiveTintColor: cores.abaInativa,
+        tabBarLabelPosition: 'below-icon',
+        tabBarLabelStyle: estilos.nomeDaAba,
+        tabBarStyle: [estilos.barraDeAbas, { height: ALTURA_DA_BARRA_DE_ABAS + insets.bottom }],
+        tabBarItemStyle: estilos.aba,
+        // Buscando exercício com o teclado aberto, a lista precisa mais do espaço que as abas.
+        tabBarHideOnKeyboard: true,
+      }}
+    >
+      <Aba.Screen name="Treino" component={Treino} options={{ tabBarIcon: iconeDaAba('treino') }} />
+    </Aba.Navigator>
+  );
+}
 
 export default function App() {
   const [banco, setBanco] = useState<Banco | null>(null);
@@ -57,9 +104,11 @@ export default function App() {
           </View>
         )}
         {banco !== null && podeMostrar && (
-          <View style={estilos.inicio}>
-            <Text style={textos.titulo}>Lift Tracker</Text>
-          </View>
+          <ProvedorDoApp banco={banco}>
+            <NavigationContainer theme={TEMA} documentTitle={{ enabled: false }}>
+              <Navegador />
+            </NavigationContainer>
+          </ProvedorDoApp>
         )}
       </View>
     </SafeAreaProvider>
@@ -69,7 +118,16 @@ export default function App() {
 const estilos = StyleSheet.create({
   fundo: { backgroundColor: cores.fundo },
   moldura: { flex: 1, width: '100%', maxWidth: LARGURA_MAXIMA, alignSelf: 'center' },
-  inicio: { flex: 1, justifyContent: 'center', padding: MARGEM },
   erro: { flex: 1, justifyContent: 'center', padding: MARGEM },
   detalhe: { marginTop: 8 },
+
+  barraDeAbas: {
+    borderTopWidth: 1,
+    borderTopColor: cores.linha,
+    backgroundColor: cores.fundo,
+    elevation: 0,
+  },
+  // Desce ícone e nome para o meio da barra; a biblioteca encosta os dois em cima.
+  aba: { paddingTop: 7 },
+  nomeDaAba: { marginTop: 4, fontFamily: 'Rubik_600SemiBold', fontSize: 12, lineHeight: 15 },
 });
