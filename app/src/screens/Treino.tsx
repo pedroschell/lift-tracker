@@ -57,6 +57,11 @@ export function Treino({ navigation }: BottomTabScreenProps<Abas, 'Treino'>) {
     setIdAberto(id);
   }
 
+  function abrirCarga(exerciseId: string): void {
+    escolherExercicio(exerciseId);
+    navigation.navigate('Carga');
+  }
+
   function aoSalvar(id: string): void {
     // O exercício em que ele estava pode ter saído do treino.
     if (id === routineId) {
@@ -75,7 +80,7 @@ export function Treino({ navigation }: BottomTabScreenProps<Abas, 'Treino'>) {
           nome={aberto.name}
           aoVoltar={() => setIdAberto(null)}
           aoEditar={() => setEdicao({ id: routineId })}
-          aoAbrirCarga={escolherExercicio}
+          aoAbrirCarga={abrirCarga}
         />
       )}
 
