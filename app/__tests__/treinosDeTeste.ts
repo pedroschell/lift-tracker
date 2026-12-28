@@ -1,5 +1,8 @@
-import { USUARIO_FIXO, type Banco } from '../src/db/banco';
+import { USUARIO_FIXO, type Banco, type GeradorDeId } from '../src/db/banco';
+import { rotinas } from '../src/db/queries';
 import { VERSAO_DA_SEMENTE } from '../src/db/seed';
+import { REPS_PADRAO, SERIES_PADRAO } from '../src/db/sessaoDoDia';
+import { itensDoTreino, salvarTreino, type ItemDoTreinoNovo } from '../src/db/treino';
 
 type ItemDoTreino = {
   id: string;
@@ -76,4 +79,23 @@ export function semearTreinos(banco: Banco): void {
       posicao = posicao + 1;
     }
   }
+}
+
+function salvarItens(banco: Banco, id: string, itens: ItemDoTreinoNovo[], novoId: GeradorDeId, agora: Date): void {
+  const nome = rotinas(banco).find((rotina) => rotina.id === id)?.name ?? '';
+  const resultado = salvarTreino(banco, { id, nome, itens }, novoId, agora);
+  if (resultado.ok === false) {
+    throw new Error(resultado.motivo);
+  }
+}
+
+/** Edita o treino como a tela faz: abre, acrescenta um exercício e salva. */
+export function porNoTreino(banco: Banco, routineId: string, exerciseId: string, novoId: GeradorDeId, agora: Date): void {
+  const itens = [...itensDoTreino(banco, routineId), { exerciseId, series: SERIES_PADRAO, reps: REPS_PADRAO }];
+  salvarItens(banco, routineId, itens, novoId, agora);
+}
+
+export function tirarDoTreino(banco: Banco, routineId: string, exerciseId: string, novoId: GeradorDeId, agora: Date): void {
+  const itens = itensDoTreino(banco, routineId).filter((item) => item.exerciseId !== exerciseId);
+  salvarItens(banco, routineId, itens, novoId, agora);
 }

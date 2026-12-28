@@ -5,6 +5,8 @@ import { aplicarSchema } from '../src/db/schema';
 import { semear, VERSAO_DA_SEMENTE } from '../src/db/seed';
 import { CATALOGO } from '../src/db/catalogo';
 import type { Banco } from '../src/db/banco';
+import { atualizarLinha, rotinas } from '../src/db/queries';
+import { semearTreinos, TREINOS_INICIAIS } from './treinosDeTeste';
 
 const ID_SUPINO_RETO = 'c1ea3602-a557-5239-9356-f1abacae47d4';
 
@@ -89,5 +91,32 @@ describe('semente', () => {
     expect(antigo.consultar("select exercise_id, weight_kg from set_log where id = 'sl-1'")).toEqual([
       { exercise_id: 'ex-1', weight_kg: 70 },
     ]);
+  });
+
+  describe('treinos prontos de uma versão anterior do app', () => {
+    const AGORA = new Date('2026-12-28T18:00:00.000Z');
+
+    beforeEach(() => {
+      semearTreinos(banco);
+      banco.rodar("update routine set synced_at = '2026-12-27T10:00:00.000Z'");
+    });
+
+    it('os que ninguém mexeu saem da home, e a exclusão vai para o servidor', () => {
+      semear(banco, AGORA);
+
+      expect(rotinas(banco)).toEqual([]);
+      const pendentes = banco.consultar('select deleted_at from routine where synced_at is null');
+      expect(pendentes).toEqual(TREINOS_INICIAIS.map(() => ({ deleted_at: AGORA.toISOString() })));
+    });
+
+    it('o que ele editou é dele, e fica', () => {
+      const [costas, peito] = TREINOS_INICIAIS;
+      atualizarLinha(banco, 'routine', costas.id, { name: 'Costas' }, AGORA);
+      atualizarLinha(banco, 'routine_exercise', peito.itens[0].id, { target_sets: 6 }, AGORA);
+
+      semear(banco, AGORA);
+
+      expect(rotinas(banco).map((rotina) => rotina.name)).toEqual(['Costas', 'Peito e tríceps']);
+    });
   });
 });
