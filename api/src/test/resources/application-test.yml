@@ -10,6 +10,11 @@ spring:
   flyway:
     enabled: true
 
+lifttracker:
+  sync:
+    token: token-de-teste
+    user-id: pedro
+
 management:
   endpoints:
     web:
