@@ -22,8 +22,9 @@ import { ALTURA_DA_BARRA_DE_ABAS, cores, MARGEM, textos, useLargura } from '../t
 import { Botao } from './Botao';
 import { DesenhoDoEquipamento, QUADRO } from './DesenhoDoEquipamento';
 import { Icone, type NomeDoIcone } from './Icone';
-import { ImagemDoExercicio } from './ImagemDoExercicio';
+import { ImagemDoExercicio, useTemImagem } from './ImagemDoExercicio';
 import { Voltar } from './Topo';
+import { TrocarFoto } from './TrocarFoto';
 import { useRepeticao } from './useRepeticao';
 
 /**
@@ -93,6 +94,7 @@ function CargaDoExercicio({
   const [alturaDaTela, setAlturaDaTela] = useState(janela.height - ALTURA_DA_BARRA_DE_ABAS - insets.bottom);
   const [carga, setCarga] = useState(() => sugerirCarga(exercicio));
   const [desfazendo, setDesfazendo] = useState(false);
+  const [trocandoFoto, setTrocandoFoto] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const esperando = useRef(false);
 
@@ -213,7 +215,7 @@ function CargaDoExercicio({
           >
             {exercicio.name}
           </Text>
-          <ImagemDoExercicio exerciseId={exercicio.exerciseId} largura={72} altura={72} semConvite />
+          <BotaoDaFoto exercicio={exercicio} aoTocar={() => setTrocandoFoto(true)} />
         </View>
 
         <View style={estilos.desenho}>
@@ -264,6 +266,14 @@ function CargaDoExercicio({
           </Botao>
         )}
       </View>
+
+      {trocandoFoto && (
+        <TrocarFoto
+          exerciseId={exercicio.exerciseId}
+          nome={exercicio.name}
+          aoFechar={() => setTrocandoFoto(false)}
+        />
+      )}
     </View>
   );
 }
@@ -308,6 +318,26 @@ function Progresso({ feitas, previstas }: { feitas: number; previstas: number })
         {feitas} de {previstas} séries
       </Text>
     </View>
+  );
+}
+
+function BotaoDaFoto({ exercicio, aoTocar }: { exercicio: ExercicioDoDia; aoTocar: () => void }) {
+  const temImagem = useTemImagem(exercicio.exerciseId);
+
+  let rotulo = `Pôr foto em ${exercicio.name}`;
+  if (temImagem) {
+    rotulo = `Trocar a imagem de ${exercicio.name}`;
+  }
+
+  return (
+    <Pressable role="button" aria-label={rotulo} onPress={aoTocar}>
+      <ImagemDoExercicio exerciseId={exercicio.exerciseId} largura={72} altura={72} />
+      {temImagem && (
+        <View style={estilos.camera}>
+          <Icone nome="camera" tamanho={18} cor={cores.textoSobreLaranja} traco={2.6} />
+        </View>
+      )}
+    </Pressable>
   );
 }
 
@@ -456,6 +486,17 @@ const estilos = StyleSheet.create({
   linhaDoNome: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, marginTop: 16 },
   nome: { flex: 1, fontSize: 26, lineHeight: 29 },
   nomeComprido: { fontSize: 20, lineHeight: 23 },
+  camera: {
+    position: 'absolute',
+    right: -6,
+    bottom: -6,
+    width: 30,
+    height: 30,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cores.laranja,
+  },
 
   desenho: { marginTop: 12, marginBottom: 8, marginHorizontal: -MARGEM },
 

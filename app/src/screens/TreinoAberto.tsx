@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../contexto';
 import { formatarSerie } from '../db/serie';
 import type { ExercicioDoDia } from '../db/sessaoDoDia';
 import { cores, MARGEM, textos } from '../tema';
-import { ImagemDoExercicio } from './ImagemDoExercicio';
+import { ImagemDoExercicio, useTemImagem } from './ImagemDoExercicio';
 import { BotaoDeIcone, Topo } from './Topo';
+import { TrocarFoto } from './TrocarFoto';
 
 type Props = {
   nome: string;
@@ -18,6 +20,7 @@ type Props = {
 export function TreinoAberto({ nome, aoVoltar, aoEditar, aoAbrirCarga }: Props) {
   const { treino, exercicio } = useApp();
   const insets = useSafeAreaInsets();
+  const [semFoto, setSemFoto] = useState<ExercicioDoDia | null>(null);
   const topo = Math.max(insets.top + 8, 22);
 
   return (
@@ -42,10 +45,15 @@ export function TreinoAberto({ nome, aoVoltar, aoEditar, aoAbrirCarga }: Props) 
             exercicio={item}
             escolhido={item.exerciseId === exercicio?.exerciseId}
             aoAbrir={() => aoAbrirCarga(item.exerciseId)}
+            aoPorFoto={() => setSemFoto(item)}
           />
         )}
         ListEmptyComponent={<Text style={textos.frase}>Este treino está sem exercícios</Text>}
       />
+
+      {semFoto !== null && (
+        <TrocarFoto exerciseId={semFoto.exerciseId} nome={semFoto.name} aoFechar={() => setSemFoto(null)} />
+      )}
     </View>
   );
 }
@@ -54,9 +62,11 @@ type PropsDoCartao = {
   exercicio: ExercicioDoDia;
   escolhido: boolean;
   aoAbrir: () => void;
+  aoPorFoto: () => void;
 };
 
-function Cartao({ exercicio, escolhido, aoAbrir }: PropsDoCartao) {
+function Cartao({ exercicio, escolhido, aoAbrir, aoPorFoto }: PropsDoCartao) {
+  const temImagem = useTemImagem(exercicio.exerciseId);
   const feitas = exercicio.feitas.length;
   const completo = feitas >= exercicio.alvoDeSeries;
 
@@ -72,13 +82,19 @@ function Cartao({ exercicio, escolhido, aoAbrir }: PropsDoCartao) {
 
   return (
     <View style={[estilos.cartao, escolhido && estilos.escolhido]}>
+      {temImagem === false && (
+        <Pressable role="button" aria-label={`Pôr foto em ${exercicio.name}`} onPress={aoPorFoto}>
+          <ImagemDoExercicio exerciseId={exercicio.exerciseId} largura={72} altura={72} />
+        </Pressable>
+      )}
+
       <Pressable
         role="button"
         aria-label={`${exercicio.name}, ${apoio}, ${feitas} de ${exercicio.alvoDeSeries} séries feitas`}
         onPress={aoAbrir}
         style={estilos.toque}
       >
-        <ImagemDoExercicio exerciseId={exercicio.exerciseId} largura={72} altura={72} semConvite />
+        {temImagem && <ImagemDoExercicio exerciseId={exercicio.exerciseId} largura={72} altura={72} />}
         <View style={estilos.nomes}>
           <Text style={textos.exercicio}>{exercicio.name}</Text>
           <Text style={[textos.apoio, estilos.apoio]}>{apoio}</Text>
