@@ -1,5 +1,7 @@
 # Lift Tracker
 
+**Português** | [English](README.en.md)
+
 Aplicativo de treino de academia com servidor próprio. Registra carga, série e
 repetição sem internet, mostra ao lado o que foi feito na última vez e guarda o
 histórico no servidor quando há rede.
