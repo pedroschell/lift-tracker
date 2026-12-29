@@ -6,6 +6,12 @@ Gym workout app with its own server. It logs weight, sets and reps without
 internet, shows what was done last time right next to them, and keeps the history
 on the server whenever there is a connection.
 
+<p align="center">
+  <img src="app/assets/tela-treinos.webp" width="30%" alt="Home screen with the saved workouts">
+  <img src="app/assets/tela-carga.webp" width="30%" alt="Load screen, with the loaded barbell, the weight and the sets of the day">
+  <img src="app/assets/tela-evolucao.webp" width="30%" alt="Progress screen, with a chart of the weight per session">
+</p>
+
 ## The problem
 
 Logging weight, sets and reps during a workout, and seeing what was done for that
