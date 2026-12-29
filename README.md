@@ -6,6 +6,12 @@ Aplicativo de treino de academia com servidor próprio. Registra carga, série e
 repetição sem internet, mostra ao lado o que foi feito na última vez e guarda o
 histórico no servidor quando há rede.
 
+<p align="center">
+  <img src="app/assets/tela-treinos.webp" width="30%" alt="Tela inicial com os treinos salvos">
+  <img src="app/assets/tela-carga.webp" width="30%" alt="Tela de carga, com a barra montada, o peso e as séries do dia">
+  <img src="app/assets/tela-evolucao.webp" width="30%" alt="Tela de evolução, com o gráfico da carga por sessão">
+</p>
+
 ## O problema
 
 Registrar carga, série e repetição durante o treino, e ver o que foi feito
